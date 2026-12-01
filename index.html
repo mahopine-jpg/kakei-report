@@ -1373,16 +1373,20 @@ body {
 <div id="close-dialog-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;align-items:center;justify-content:center;padding:24px 16px" onclick="closeCloseDialog(event)">
   <div id="close-dialog" style="background:var(--surface);border-radius:16px;padding:22px 20px;width:100%;max-width:380px;box-sizing:border-box;box-shadow:0 8px 30px rgba(0,0,0,.25)" onclick="event.stopPropagation()">
     <div id="close-dialog-title" style="font-size:18px;font-weight:900;margin-bottom:4px"></div>
-    <div style="font-size:13px;font-weight:500;color:var(--muted);margin-bottom:16px">おこづかいの繰越内容をご確認ください</div>
+    <div style="font-size:14px;font-weight:500;color:var(--muted);margin-bottom:16px">おこづかいの繰越内容をご確認ください</div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)">
-      <span style="font-size:15px;font-weight:700">おこづかいの残金</span>
+      <span style="font-size:16px;font-weight:700">自由貯金へ回した額</span>
+      <span style="font-size:16px;font-weight:900" id="close-dialog-free">¥0</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)">
+      <span style="font-size:16px;font-weight:700">おこづかい残高（月末）</span>
       <span style="font-size:16px;font-weight:900" id="close-dialog-rem">¥0</span>
     </div>
-    <div style="background:var(--ok-bg,#e6f4ec);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;font-weight:700;color:var(--ok);line-height:1.7">残金を「自由貯金」に入金／記帳してください</div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0">
-      <span style="font-size:15px;font-weight:700">翌月のおこづかい補充額</span>
-      <span style="font-size:16px;font-weight:900" id="close-dialog-refill">¥0</span>
+      <span style="font-size:16px;font-weight:700">整え確認（<span id="close-dialog-total">¥0</span>）</span>
+      <span style="font-size:16px;font-weight:900" id="close-dialog-settle"></span>
     </div>
+    <div id="close-dialog-note" style="background:var(--ok-bg,#e6f4ec);border-radius:10px;padding:12px 14px;margin-top:8px;font-size:14px;font-weight:700;color:var(--text);line-height:1.7"></div>
     <div style="display:flex;gap:10px;margin-top:18px">
       <button onclick="closeCloseDialog()" style="flex:1;background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);border-radius:12px;font-family:inherit;font-size:16px;font-weight:700;padding:16px">キャンセル</button>
       <button id="close-dialog-confirm-btn" onclick="confirmMonthlyClose()" style="flex:2;background:var(--text);color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:16px;font-weight:900;padding:16px">確定する</button>
@@ -1647,7 +1651,8 @@ function currentYM(){ const d=now(); return ym(d.getFullYear(), d.getMonth()+1);
 // 全期間の保持残高（B-1: 残高保持モデル / 方式β＝履歴から算出）
 // 収入・移動in・残高調整(増)で増え、支出・移動out・残高調整(減)で減る。
 // rolledOver はおこづかいリセット用の調整レコードなので残高には算入する（除外しない）。
-function walletBalance(walletName){
+// uptoYM（'YYYY-MM'）を渡すと、その月末までの記録だけで計算する。省略時は現在残高。
+function walletBalance(walletName, uptoYM){
   // 移行後（α方式）：口座の焼き付け残高 lastBalance を基点に、まだ焼き付けていない
   //   （baked フラグの無い）履歴だけを足し引きする。焼き付け済み(baked)の古い明細は
   //   既に lastBalance に含まれているので、削除しても残高は変わらない。
@@ -1661,6 +1666,7 @@ function walletBalance(walletName){
   return history
     .filter(h => h.walletName === walletName)
     .filter(h => migrated ? !h.baked : true)
+    .filter(h => uptoYM ? ym(h.year, h.month) <= uptoYM : true)
     .reduce((s,h) => {
       if(h.type === 'income') return s + h.amount;
       if(h.type === 'transfer') return s + (h.transferDir === 'in' ? h.amount : -h.amount);
@@ -1687,10 +1693,30 @@ function unbakeAdjust(h){
   w.lastBalance -= contribution;
 }
 // おこづかい4口座（group:'okozukai'）の保持残高合計（方式β）
-function okozukaiBalance(){
+function okozukaiBalance(uptoYM){
   return wallets
     .filter(w => w.group === 'okozukai')
-    .reduce((s,w) => s + walletBalance(w.name), 0);
+    .reduce((s,w) => s + walletBalance(w.name, uptoYM), 0);
+}
+// その月に、おこづかい口座から自由貯金へ振り替えた合計（定例の振替は除く）
+function movedToFreeSavingsInMonth(y, m){
+  const target = ym(y, m);
+  const okoNames = new Set(wallets.filter(w => w.group === 'okozukai').map(w => w.name));
+  return history
+    .filter(h => h.type === 'transfer' && h.transferDir === 'out' && !h.recurringId
+      && h.transferPeerName === WISH_WALLET && okoNames.has(h.walletName)
+      && ym(h.year, h.month) === target)
+    .reduce((s,h) => s + h.amount, 0);
+}
+// 月次確定の繰越情報：回した額・月末のおこづかい残高・整え確認（残高−おこづかい総額）
+function okozukaiCarryFor(y, m, total){
+  const okoBal = okozukaiBalance(ym(y, m));
+  const toFree = movedToFreeSavingsInMonth(y, m);
+  return { okoBal, toFree, total, diff: okoBal - total };
+}
+function settleLabel(diff){
+  if(diff === 0) return 'ぴったり ✓';
+  return diff < 0 ? `あと¥${fmt(-diff)}不足` : `¥${fmt(diff)}多い`;
 }
 // おこづかい4口座の支出合計（指定年月・純粋なおこづかい消費のみ）
 // 4口座から出ても、定例項目（司法書士返済・借金返済・家賃など recurringId 付き）は
@@ -3810,9 +3836,7 @@ function fixedPostCategory(payee){
   return fixedCategoryNames().includes(payee) ? payee : '';
 }
 
-// おこづかい繰越カード（常設・現在残高ベース）
-// 式① 補充額＝OKOZUKAI_TOTAL −（おこづかい4口座の現在残高合計）
-// 式② 自由貯金へ回す額＝おこづかい4口座の現在残高合計
+// 定例項目の月次計上パネル
 let recMonthlyTarget = 'recurring-monthly'; // 描画先ID（ホームモーダル時は recmonthly-body）
 function renderRecurringMonthly(targetId){
   if(targetId) recMonthlyTarget = targetId;
@@ -4779,17 +4803,15 @@ function buildBreakdownHTML(y, m){
   </div>`;
 
   // おこづかい繰越（詳細集計に統合）
-  const okoBal = okozukaiBalance();
-  const toFree = okoBal;
-  const refill = Math.max(0, getOkozukaiTotal() - okoBal);
+  const carry = okozukaiCarryFor(y, m, okozukaiTotalFor(y, m));
   html += `<div class="report-section">
     <div class="report-sec-label">おこづかいの繰越</div>
-    <div class="report-row"><div class="report-row-name">おこづかい残金</div><div class="report-row-right"><span class="report-row-val">¥${fmt(okoBal)}</span></div></div>
-    <div class="report-row"><div class="report-row-name">→ 自由貯金へ回す額</div><div class="report-row-right"><span class="report-row-val" style="color:var(--ok)">¥${fmt(toFree)}</span></div></div>
-    <div class="report-row"><div class="report-row-name">→ 翌月の補充額</div><div class="report-row-right"><span class="report-row-val">¥${fmt(refill)}</span></div></div>
+    <div class="report-row"><div class="report-row-name">自由貯金へ回した額</div><div class="report-row-right"><span class="report-row-val" style="color:var(--ok)">¥${fmt(carry.toFree)}</span></div></div>
+    <div class="report-row"><div class="report-row-name">おこづかい残高（月末）</div><div class="report-row-right"><span class="report-row-val">¥${fmt(carry.okoBal)}</span></div></div>
+    <div class="report-row"><div class="report-row-name">整え確認（¥${fmt(carry.total)}）</div><div class="report-row-right"><span class="report-row-val" style="color:${carry.diff===0?'var(--ok)':'var(--danger)'}">${settleLabel(carry.diff)}</span></div></div>
   </div>`;
 
-  return { html, bd, hasAny:true, okoBal, toFree, refill };
+  return { html, bd, hasAny:true, ...carry };
 }
 
 // 確定日時の表示用フォーマット
@@ -4883,13 +4905,21 @@ let _monthlyViewCache = null;
 // ════════════════════════════════
 // ［月次確定］押下：確認ダイアログを開く（繰越だけ・AIは呼ばない）。
 function openCloseDialog(){
-  const okoBal = okozukaiBalance();
-  const toFree = okoBal;
-  const refill = Math.max(0, getOkozukaiTotal() - okoBal);
+  const carry = okozukaiCarryFor(reportYear, reportMonth, getOkozukaiTotal());
   const reclosing = isMonthClosed(reportYear, reportMonth);
   document.getElementById('close-dialog-title').textContent = `${reportMonth}月の収支を${reclosing?'確定し直します':'確定します'}`;
-  document.getElementById('close-dialog-rem').textContent = '¥' + fmt(okoBal);
-  document.getElementById('close-dialog-refill').textContent = '¥' + fmt(refill);
+  document.getElementById('close-dialog-free').textContent = '¥' + fmt(carry.toFree);
+  document.getElementById('close-dialog-rem').textContent = '¥' + fmt(carry.okoBal);
+  document.getElementById('close-dialog-total').textContent = '¥' + fmt(carry.total);
+  const settle = document.getElementById('close-dialog-settle');
+  settle.textContent = settleLabel(carry.diff);
+  settle.style.color = carry.diff === 0 ? 'var(--ok)' : 'var(--danger)';
+  const notes = [];
+  if(carry.toFree === 0) notes.push(`${reportMonth}月の自由貯金への振替は記帳されていません。余りを回す場合は、先に振替を記帳してください。`);
+  if(carry.diff !== 0) notes.push('おこづかい残高が整っていません。必要な場合は、キャンセルして整えてください。');
+  const note = document.getElementById('close-dialog-note');
+  note.textContent = notes.join(' ');
+  note.style.display = notes.length ? 'block' : 'none';
   document.getElementById('close-dialog-confirm-btn').textContent = reclosing ? '確定し直す' : '確定する';
   document.getElementById('close-dialog-overlay').style.display = 'flex';
 }
@@ -4905,15 +4935,13 @@ async function confirmMonthlyClose(){
 
   const y = reportYear, m = reportMonth;
   const reclosing = isMonthClosed(y, m);
-  const okoBal = okozukaiBalance();
-  const toFree = okoBal;                                   // 式② 自由貯金へ回す額
-  const refill = Math.max(0, getOkozukaiTotal() - okoBal);     // 式① 翌月補充額
+  const carry = okozukaiCarryFor(y, m, getOkozukaiTotal());
 
   closeCloseDialog();
   showToast('AI評価を生成しています...');
 
   // ① AI評価を生成（確定の瞬間のみ）。失敗してもコメント無しで確定は続行。
-  const aiComment = await generateMonthlyAI(y, m, { okoBal, toFree, refill });
+  const aiComment = await generateMonthlyAI(y, m, carry);
 
   // ② サマリ保存（軽量：AIコメント＋確定日時のみ。残高・内訳は持たせない）
   const nowTs = Date.now();
@@ -4923,7 +4951,7 @@ async function confirmMonthlyClose(){
     : nowTs;
   // F-7/F-8 スナップショット：確定時点のおこづかい総額と全口座の月末残高を保存
   const snapBalances = {};
-  wallets.forEach(w => { snapBalances[w.name] = walletBalance(w.name); });
+  wallets.forEach(w => { snapBalances[w.name] = walletBalance(w.name, ym(y, m)); });
   const summaryEntry = { year:y, month:m, aiComment, firstClosedAt, closedAt:nowTs, ts:nowTs,
     okozukaiTotal: getOkozukaiTotal(), balances: snapBalances };
   if(existIdx >= 0) monthlySummaries[existIdx] = summaryEntry;
@@ -4941,7 +4969,8 @@ async function confirmMonthlyClose(){
 
   confirmBtn.disabled = false;
   renderHome(); renderHistory(); renderMonthlyView();
-  showToast(`${m}月の収支を${reclosing?'確定し直しました':'確定しました'}（自由貯金へ ¥${fmt(toFree)} を移してください）`);
+  const settleNote = carry.diff === 0 ? '' : `／おこづかい残高は${settleLabel(carry.diff)}`;
+  showToast(`${m}月の収支を${reclosing?'確定し直しました':'確定しました'}（自由貯金へ回した額 ¥${fmt(carry.toFree)}${settleNote}）`);
 }
 
 // 月次AI評価を生成して文字列で返す（確定時のみ呼ぶ）。APIキー無し/失敗時は空文字。
@@ -4953,7 +4982,11 @@ async function generateMonthlyAI(y, m, carry){
   const linesOf = bucket => Object.entries(bucket.items).sort((a,b)=>b[1]-a[1])
     .map(([k,v])=>`・${k}：¥${fmt(v)}`).join('\n') || '・（なし）';
 
-  const fixedMonthItems = fixedSpentByItem(y, m);
+  // 項目別は合計と同じ集計(bd.fixed)から作る（繰越済みの記録も含むので、確定し直しても一致する）
+  const fixedMonthItems = fixedCosts.items.map(it => ({ name: it.name, amount: it.amount, spent: bd.fixed.items[it.name] || 0 }));
+  Object.entries(bd.fixed.items).forEach(([name, spent]) => {
+    if(!isFixedCategory(name)) fixedMonthItems.push({ name, amount: 0, spent });
+  });
   const fixedBreakdown = fixedMonthItems.length
     ? fixedMonthItems.map(it => {
         const over = it.amount > 0 && it.spent > it.amount;
@@ -4983,7 +5016,7 @@ async function generateMonthlyAI(y, m, carry){
 
   const freeTotal = freeMonthlyBudget();
   const freeSpent = bd.free.total;
-  const { okoBal, toFree, refill } = carry;
+  const { okoBal, toFree, diff } = carry;
 
   const prompt = `あなたは親しみやすい家計アドバイザーです。成人した子供のおこづかい管理を親子で振り返っています。
 以下の数字はすべてアプリが算出した正確な値です。あなたは計算せず、この数字をそのまま使って評価・コメントしてください。
@@ -5003,22 +5036,22 @@ ${linesOf(bd.carrySpend)}
 ${wishSection}${savingsNote}
 
 【おこづかいの繰越（重要・コメントに必ず含める）】
-・今のおこづかい4口座の残高合計：¥${fmt(okoBal)}
-・→ 自由貯金へ回す額（＝口座の残高合計）：¥${fmt(toFree)}
-・→ 翌月のおこづかい補充額：¥${fmt(refill)}（補充後に¥${fmt(getOkozukaiTotal())}に戻る）
+・この月におこづかい口座から自由貯金へ回した額（実際に振り替えた合計）：¥${fmt(toFree)}
+・月末のおこづかい4口座の残高合計：¥${fmt(okoBal)}（毎月の¥${fmt(carry.total)}に対して：${settleLabel(diff)}）
+　※この残高は翌月分を整えた後の金額で、使い残しや節約額ではありません。
 
 【アドバイスの観点】
 ・評価の対象は「固定費」と「自由費」だけです。定例の支払い・振替・振替口座の実支出には深入りせず、必要なら軽く触れる程度にしてください。
 ・固定費は項目ごとに予算があります。予算より少なければ思いきり褒め、超過は優しく指摘してください。
-・自由費はおこづかいから固定費を引いた残り全部です。使い残した分は「自由貯金へ回す額」として翌月に貯金へ移ります。使いすぎを責めるより、収まっていれば褒めてください。
-・「自由貯金へ回す額」は固定費の節約額ではなく、月末のおこづかい口座残高そのものです。混同しないでください。
+・自由費はおこづかいから固定費を引いた残り全部です。使いすぎを責めるより、収まっていれば褒めてください。
+・「自由貯金へ回した額」は実際に振り替えた金額です。月末のおこづかい残高や固定費の節約額と混同せず、使い残しの額を推測しないでください。
 ・「今月貯金から購入したもの」があれば嬉しそうに言及（集計とは無関係）。「使途不明金」「理由なし引き出し」があれば責めずに事実としてさらっと。
 
 以下の順でコメントしてください。
 1. 全体の評価（固定費＋自由費がおこづかい¥${fmt(getOkozukaiTotal())}に収まったか）
 2. 無駄遣いと思われる自由費項目を具体的に指摘（あれば）
 3. 固定費の評価（各項目について予算との差で褒める／優しく指摘）
-4. 今月の自由貯金へ回す額（¥${fmt(toFree)}）に必ず触れる。月末のおこづかい残高がまるごと自由貯金へ移ることを前向きに伝える
+4. ${toFree > 0 ? `今月の自由貯金へ回した額（¥${fmt(toFree)}）に必ず触れ、貯金できたことを前向きに伝える` : '今月は自由貯金へ回した額がないことを、責めずに事実として短く伝える'}
 5. 貯金購入・引き出しへの言及（ある場合のみ）
 6. 来月の自由費をもっと上手に使うためのアドバイス＋応援の一言
 
