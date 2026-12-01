@@ -12,7 +12,7 @@
     font-family: 'Noto Sans JP', sans-serif;
     background: #f0f0ed;
     color: #1a1a1a;
-    font-size: 15px;
+    font-size: 17px;
     line-height: 1.75;
     padding: 0 0 60px;
   }
@@ -29,8 +29,8 @@
     letter-spacing: .02em;
   }
   .page-header p {
-    font-size: 13px;
-    opacity: .85;
+    font-size: 15px;
+    opacity: 1;
     margin-top: 6px;
   }
 
@@ -44,9 +44,9 @@
   .toc-header {
     background: #f0f0ed;
     padding: 10px 16px;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 700;
-    color: #888884;
+    color: #454542;
     letter-spacing: .06em;
   }
   .toc-list {
@@ -57,10 +57,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 11px 16px;
+    padding: 13px 16px;
     text-decoration: none;
     color: #1a1a1a;
-    font-size: 14px;
+    font-size: 17px;
     border-bottom: 0.5px solid #e8e8e4;
   }
   .toc-list li:last-child a { border-bottom: none; }
@@ -73,8 +73,8 @@
   }
   .toc-arrow {
     margin-left: auto;
-    color: #c4c4c0;
-    font-size: 13px;
+    color: #6b6b67;
+    font-size: 18px;
   }
 
   /* セクション */
@@ -89,16 +89,18 @@
     padding: 12px 16px;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .section-header .icon { font-size: 18px; }
   .section-header h2 {
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 900;
+    white-space: nowrap;
   }
   .section-header .sub {
-    font-size: 12px;
-    color: #888884;
+    font-size: 14px;
+    color: #454542;
     margin-left: auto;
   }
   .section-body {
@@ -107,8 +109,8 @@
 
   /* リード文 */
   .lead {
-    font-size: 14px;
-    color: #444;
+    font-size: 16px;
+    color: #1a1a1a;
     margin-bottom: 16px;
     line-height: 1.8;
   }
@@ -123,7 +125,7 @@
     display: flex;
     gap: 10px;
     padding: 9px 0;
-    font-size: 14px;
+    font-size: 16px;
     border-bottom: 0.5px solid #e8e8e4;
     align-items: flex-start;
   }
@@ -131,12 +133,12 @@
   .op-steps li::before {
     content: counter(op);
     flex-shrink: 0;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     background: #1a1a1a;
     color: #fff;
     border-radius: 50%;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -151,13 +153,13 @@
   }
   .desc-block:last-child { border-bottom: none; }
   .desc-block h3 {
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 700;
     margin-bottom: 4px;
   }
   .desc-block p {
-    font-size: 14px;
-    color: #444;
+    font-size: 16px;
+    color: #1a1a1a;
   }
 
   /* ポイントカード */
@@ -166,12 +168,12 @@
     border-radius: 8px;
     padding: 14px;
     margin-top: 14px;
-    font-size: 14px;
+    font-size: 16px;
   }
   .point-card .label {
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 700;
-    color: #888884;
+    color: #454542;
     letter-spacing: .06em;
     margin-bottom: 6px;
   }
@@ -183,7 +185,7 @@
     border-radius: 0 8px 8px 0;
     padding: 12px 14px;
     margin-top: 14px;
-    font-size: 13px;
+    font-size: 16px;
     color: #6b3c00;
   }
   .warn-box strong { color: #a05a00; }
@@ -194,25 +196,23 @@
     border-radius: 0 8px 8px 0;
     padding: 12px 14px;
     margin-top: 14px;
-    font-size: 13px;
+    font-size: 16px;
     color: #0e4a2a;
   }
   .ok-box strong { color: #1a7a4a; }
 
   /* 操作パス */
   .path {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    display: inline-block;
     background: #f0f0ed;
     border-radius: 6px;
     padding: 4px 10px;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     color: #1a1a1a;
     margin: 8px 0 4px;
   }
-  .path span { color: #888884; }
+  .path span { color: #454542; }
 
   /* 月次フロー */
   .flow {
@@ -233,7 +233,7 @@
   .flow li {
     position: relative;
     padding: 8px 0 8px 14px;
-    font-size: 14px;
+    font-size: 16px;
   }
   .flow li::before {
     content: '';
@@ -248,20 +248,20 @@
     box-shadow: 0 0 0 2px #1a7fe8;
   }
   .flow li .flow-label {
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
-    color: #888884;
+    color: #454542;
     letter-spacing: .05em;
     margin-bottom: 2px;
   }
   .flow li strong {
     display: block;
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 700;
   }
   .flow li p {
-    font-size: 13px;
-    color: #555;
+    font-size: 16px;
+    color: #1a1a1a;
     margin-top: 2px;
   }
 
@@ -277,14 +277,14 @@
   .mt12 { margin-top: 12px; }
   .mt16 { margin-top: 16px; }
   .bold { font-weight: 700; }
-  .muted { color: #888884; }
-  .small { font-size: 13px; }
+  .muted { color: #454542; }
+  .small { font-size: 15px; }
 
   /* フッター */
   .footer {
     text-align: center;
-    color: #888884;
-    font-size: 12px;
+    color: #454542;
+    font-size: 14px;
     margin-top: 32px;
   }
 </style>
@@ -299,6 +299,7 @@
 <div class="ok-box" style="margin:16px 16px 0">
   <strong>📋 はじめて使うときは</strong><br>
   まず「初期セットアップガイド」から初期セットアップを済ませてください。各口座の残高や返済済み額など、最初に一度だけ行う設定です。設定が終わってから、このガイドの内容に沿って日々の運用を始めてください。<br>
+  <strong style="color:#8a4a00">⚠ 初期セットアップを実行すると、アプリの今のデータはすべて消去されます。</strong>使い始めたあとは実行しないでください。<br>
   <a href="./setup.html" style="display:inline-block;margin-top:8px;font-weight:700;color:#1a7a4a">→ 初期セットアップガイドを開く</a>
 </div>
 
@@ -332,7 +333,7 @@
   </div>
   <div class="section-body">
 
-    <p class="lead">毎月やることは大きく3つです。給料が入ったら・月の途中・月末に分けて覚えてください。</p>
+    <p class="lead">毎月やるタイミングは3つです。給料が入ったら・月の途中・月末に分けて覚えてください。</p>
 
     <ul class="flow">
       <li>
@@ -394,13 +395,18 @@
     </div>
 
     <div class="desc-block">
+      <h3>今月使用（画面の上部）</h3>
+      <p>今月、おこづかいから使った金額です。定例の支払いは含みません。</p>
+    </div>
+
+    <div class="desc-block">
       <h3>総資産</h3>
       <p>積立口座を含む全口座の合計残高です。</p>
     </div>
 
     <div class="desc-block">
       <h3>口座カード</h3>
-      <p>各口座の残高と今月の使用額が表示されています。カードをタップすると記帳画面が開きます。</p>
+      <p>各口座の残高と今月の使用額が表示されています（カードの使用額には定例の支払いも含みます）。「＋ 記帳」ボタンで記帳画面が開き、「✏️ 残高調整」ボタンで残高を合わせられます。</p>
     </div>
 
     <div class="desc-block">
@@ -427,7 +433,7 @@
   </div>
   <div class="section-body">
 
-    <p class="lead">支出・収入・口座間の移動を記帳します。ホームで口座カードをタップすると記帳画面が開きます。</p>
+    <p class="lead">支出・収入・口座間の移動を記帳します。ホームの口座カードにある「＋ 記帳」ボタンを押すと、記帳画面が開きます。</p>
 
     <div class="divider"></div>
 
@@ -435,15 +441,21 @@
     <p class="small muted mt4">例：コンビニで買い物したとき</p>
 
     <ul class="op-steps mt8">
-      <li>ホームで使った口座のカードをタップ</li>
-      <li>「支出」タブが選ばれていることを確認</li>
-      <li>金額・メモ・カテゴリ・日付を入力</li>
-      <li>「記帳」ボタンを押す</li>
+      <li>ホームで、使った口座のカードの「＋ 記帳」を押す</li>
+      <li>「支出」タブが選ばれていることを確認する</li>
+      <li>金額とカテゴリを入れる（内容は書かなくても大丈夫です。日付は今日が入っています）</li>
+      <li>「記帳する」ボタンを押す</li>
     </ul>
 
     <div class="point-card">
       <div class="label">カテゴリの選びかた</div>
-      おこづかいの支出は、ガソリン代・タバコ代・定期代・医療費のいずれかを選びます。それ以外の日常的な支出は、食費・日用品・趣味・娯楽・交際費・雑費から選んでください。司法書士返済・借金返済(親へ)・家賃(親へ)は定例項目用のカテゴリです。
+      おこづかいの固定費は、ガソリン代・タバコ代・定期代・医療費から選びます。それ以外の日常的な支出は、食費・日用品・趣味・娯楽・交際費・雑費から選んでください。一覧には定例項目や積立口座の名前も表示されます。<br>
+      繰越口座（積立の口座など）のカードから開くと、その口座専用のカテゴリが自動で選ばれます。
+    </div>
+
+    <div class="point-card">
+      <div class="label">レシートの読み取り（APIキーを設定している場合）</div>
+      支出の画面の「📷 レシートを読み取る」でレシートの写真を選ぶと、AIが読み取って金額・内容・日付を入れます。内容を確認し、カテゴリを選んでから「記帳する」を押してください。
     </div>
 
     <div class="divider"></div>
@@ -452,10 +464,10 @@
     <p class="small muted mt4">例：給料が入ったとき</p>
 
     <ul class="op-steps mt8">
-      <li>ホームで代表口座(デビット)のカードをタップ</li>
+      <li>ホームで代表口座(デビット)のカードの「＋ 記帳」を押す</li>
       <li>画面上部の「収入」タブを選ぶ</li>
-      <li>金額・メモ（例：「6月給与」）・日付を入力</li>
-      <li>「記帳」ボタンを押す</li>
+      <li>入金先を確認して、金額・内容（例：「6月給与」）・日付を入れる</li>
+      <li>「収入を記帳する」ボタンを押す</li>
     </ul>
 
     <div class="divider"></div>
@@ -464,23 +476,38 @@
     <p class="small muted mt4">例：代表口座からPayPayにチャージしたとき</p>
 
     <ul class="op-steps mt8">
-      <li>ホームでいずれかの口座カードをタップ</li>
-      <li>画面上部の「振替」タブを選ぶ</li>
-      <li>移動元・移動先・金額・日付を入力</li>
-      <li>「振替」ボタンを押す</li>
+      <li>ホームで移動元の口座のカードの「＋ 記帳」を押す</li>
+      <li>画面上部の「口座移動」タブを選ぶ</li>
+      <li>「移動」の欄で移動元と移動先を選び、金額と日付を入れる</li>
+      <li>「移動する」ボタンを押す</li>
     </ul>
 
+    <p class="small mt8">口座移動で記帳したものは、履歴では「振替」と表示されます。このガイドの「振替」も同じ意味です。</p>
+
     <div class="warn-box">
-      <strong>⚠ 定例の積立は「振替」ではなく「定例計上」から行います</strong><br>
-      バイク保険やバイク点検などの月次積立は、給料が入ったら（25日以降）「定例を計上」ボタンからまとめて行ってください。ここの振替は、臨時の口座移動のためのものです。
+      <strong>⚠ 定例の積立は「口座移動」ではなく「定例を計上」から行います</strong><br>
+      バイク保険やバイク点検などの月次積立は、給料が入ったら（25日以降）「定例を計上」ボタンからまとめて行ってください。ここの口座移動は、臨時の移動のためのものです。
     </div>
+
+    <div class="divider"></div>
+
+    <p class="bold">残高が実際と合わないとき（残高調整）</p>
+    <p class="small mt4">利息や手数料などで、アプリの残高と実際の残高がずれたときに使います。使った記録を入れ忘れた場合は、支出として記帳してください。</p>
+
+    <ul class="op-steps mt8">
+      <li>ホームで合わせたい口座のカードの「✏️ 残高調整」を押す</li>
+      <li>実際の残高を入力する（理由は任意）</li>
+      <li>「この金額に調整する」を押し、確認画面で「OK」を押す</li>
+    </ul>
+
+    <p class="small mt8">差額は「残高調整」として記録に残ります。支出の集計には含まれません。</p>
 
     <div class="divider"></div>
 
     <p class="bold">記帳を間違えたとき</p>
 
-    <p class="small mt4">履歴タブで該当の記帳をタップすると、編集・削除ができます。<br>
-    振替の場合は削除のみ（削除して入れ直してください）。</p>
+    <p class="small mt4">履歴タブで該当の記帳をタップすると、支出と収入は編集・削除ができます。<br>
+    振替・残高調整・ほしいもの購入は削除のみです（必要なら入れ直してください）。</p>
 
   </div>
 </div>
@@ -503,23 +530,20 @@
 
     <ul class="op-steps mt8">
       <li>ホームの「📅 定例を計上」ボタンをタップ</li>
-      <li>一覧が表示される。「全選択」ボタンで全件にチェックを入れる</li>
-      <li>「選択した項目を計上」ボタンを押す</li>
-      <li>計上日（実際に引き落とされた・振り込んだ日）を入力して「計上する」を押す</li>
+      <li>今月の定例項目の一覧が表示される。「すべて選択」にチェックを入れる（1件ずつ選ぶこともできる）</li>
+      <li>「選択した項目を計上（〇件）」ボタンを押す</li>
+      <li>計上日（実際に引き落とされた・振り込んだ日）を確認して「計上する」を押す（最初は今日が入っています）</li>
       <li>全件が計上済みになると画面が自動的に閉じる</li>
     </ul>
 
     <div class="point-card">
-      <div class="label">定例11件の内訳</div>
-      司法書士返済（¥35,000）／家賃（¥50,000）／借金返済（¥10,000）<br>
-      司法書士プール（¥15,000）／通信費（¥2,500）／バイク保険（¥3,500）<br>
-      バイク点検（¥10,000）／バイク整備（¥3,000）／被服費（¥5,000）<br>
-      生活防衛資金（¥10,000）／ライフイベント（¥5,000）
+      <div class="label">定例の内容と金額</div>
+      「設定」タブの「定例項目（毎月の固定支出・積立）」で確認・変更できます。変更したら「定例項目を保存」を押してください。
     </div>
 
     <div class="ok-box mt12">
       <strong>✓ 計上済みかどうかの確認</strong><br>
-      レポートタブ（月次確定）を開くと、定例計上パネルに各項目の状態が表示されています。
+      ホームの「📅 定例を計上」を開くと、今月分の状態がわかります。済んだ項目には「計上済」と表示され、上に「未計上 〇 ／ 計上済 〇」の件数が出ます。
     </div>
 
   </div>
@@ -549,8 +573,8 @@
     </div>
 
     <div class="desc-block">
-      <h3>CSV出力</h3>
-      <p>リスト末尾の「CSV出力」ボタンから、その月の支出をスプレッドシートに書き出せます。</p>
+      <h3>CSVで書き出したいとき</h3>
+      <p>集計タブにはCSV出力のボタンはありません。履歴タブの「CSV」ボタンか、レポートタブの「⬇ この月のCSVを出力」「⬇ 今週のCSVを出力」を使ってください。</p>
     </div>
 
   </div>
@@ -577,8 +601,11 @@
     <ul class="op-steps mt8">
       <li>レポートタブ →「週次チェック」を選ぶ</li>
       <li>週セレクタで対象の週を確認（デフォルトは今週）</li>
-      <li>「AIチェック」ボタンを押す → 少し待つとコメントが表示される</li>
+      <li>「AIに週次チェックしてもらう」ボタンを押す → 少し待つとコメントが表示される</li>
+      <li>メールで送るときは、コメントの下の「📧 週次メールを送信」を押す</li>
     </ul>
+
+    <p class="small mt8">メールの送信ボタンを押すと、メールアプリが開きます。内容を確認してから送信してください。宛先は「設定」タブの「連絡先」で登録します（月次メールも同じです）。</p>
 
     <div class="divider"></div>
 
@@ -599,6 +626,7 @@
       <li>「月次確定」ボタンを押す</li>
       <li>確認画面の3つの項目を確認して「確定する」を押す</li>
       <li>AI評価が生成される（少し待つ）</li>
+      <li>メールで送るときは、AI評価の下の「📧 月次メールを送信」を押す</li>
     </ul>
 
     <div class="point-card mt12">
@@ -646,7 +674,7 @@
 
     <div class="desc-block">
       <h3>記帳の修正・削除</h3>
-      <p>一覧の行をタップすると詳細が開き、編集・削除ができます。振替は削除のみ（修正は削除して入れ直し）。</p>
+      <p>一覧の行をタップすると詳細が開き、支出と収入は編集・削除ができます。振替・残高調整・ほしいもの購入は削除のみです（必要なら入れ直してください）。</p>
     </div>
 
     <div class="desc-block">
@@ -672,12 +700,12 @@
 
     <div class="desc-block">
       <h3>購入相談</h3>
-      <p>品名と価格を入力して「相談する」を押すと、今の残高をもとにAIが購入の可否やタイミングをアドバイスしてくれます。</p>
+      <p>欲しいものと価格を入力して「AIに相談する」を押すと、今の残高をもとにAIが購入の可否やタイミングをアドバイスしてくれます。</p>
     </div>
 
     <div class="desc-block">
       <h3>ほしいものリスト</h3>
-      <p>「ほしいもの」タブで品名と目標価格を登録しておくと、購入できるタイミングを確認しやすくなります。購入したら「購入した」ボタンでSBI(自由貯金)からの支出として記帳されます。</p>
+      <p>相談結果の下の「⭐ 欲しいものリストに追加」を押すと、「ほしいもの」タブに登録されます。自由貯金の残高が価格以上になると「💳 購入する」ボタンが押せます。実際の購入金額を入力して「購入する」を押すと、SBI(自由貯金)からの支出として記帳されます（おこづかいの集計には含まれません）。</p>
     </div>
 
   </div>
@@ -697,11 +725,11 @@
 
     <p class="lead">スマホのデータが消えてもバックアップがあれば復元できます。月次確定のあとに毎月行ってください。</p>
 
-    <div class="path">設定 <span>›</span> バックアップ <span>›</span> JSONをダウンロード</div>
+    <div class="path">設定 <span>›</span> データ管理 <span>›</span> 💾 全データをバックアップ（JSON）</div>
 
     <ul class="op-steps mt8">
-      <li>「設定」タブ →「バックアップ」を開く</li>
-      <li>「JSONをダウンロード」を押す</li>
+      <li>「設定」タブを開き、下のほうの「データ管理」まで進む</li>
+      <li>「💾 全データをバックアップ（JSON）」を押す</li>
       <li>ダウンロードされたファイルをiCloud DriveやGoogle Driveに保存する</li>
     </ul>
 
@@ -714,11 +742,11 @@
 
     <p class="bold">バックアップから復元する</p>
 
-    <div class="path mt8">設定 <span>›</span> バックアップ <span>›</span> JSONから復元</div>
+    <div class="path mt8">設定 <span>›</span> データ管理 <span>›</span> 📂 バックアップから復元（JSON）</div>
 
     <ul class="op-steps mt8">
-      <li>「設定」タブ →「バックアップ」を開く</li>
-      <li>「JSONから復元」を押す</li>
+      <li>「設定」タブを開き、下のほうの「データ管理」まで進む</li>
+      <li>「📂 バックアップから復元（JSON）」を押す</li>
       <li>保存していたバックアップファイルを選択する</li>
       <li>確認ダイアログで「OK」を押す</li>
     </ul>
