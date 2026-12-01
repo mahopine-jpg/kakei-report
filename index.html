@@ -1598,7 +1598,7 @@ function fixedSpentInMonth(y, m){
   const target = ym(y, m);
   return history.filter(h => {
     if(ym(h.year, h.month) !== target) return false;
-    if(h.rolledOver || h.type === 'transfer' || h.type === 'income' || h.type === 'balance_adjust') return false;
+    if(h.type === 'transfer' || h.type === 'income' || h.type === 'balance_adjust') return false;
     if(h.category) return isFixedCategory(h.category);
     // 旧データ（categoryなし）はメモ照合でフォールバック
     return fixedCosts.items.some(it => h.memo && h.memo.includes(it.name));
@@ -1614,7 +1614,7 @@ function fixedSpentByItem(y, m){
   return fixedCosts.items.map(it => {
     const spent = history.filter(h => {
       if(ym(h.year, h.month) !== target) return false;
-      if(h.rolledOver || h.type === 'transfer' || h.type === 'income' || h.type === 'balance_adjust') return false;
+      if(h.type === 'transfer' || h.type === 'income' || h.type === 'balance_adjust') return false;
       // タバコは専用判定（メモ照合）。それ以外はカテゴリ優先＋メモフォールバック
       if(isTobacco(it.name)) return isTobacco(h.memo) || h.category === it.name;
       if(h.category) return h.category === it.name;
@@ -1650,7 +1650,7 @@ function currentYM(){ const d=now(); return ym(d.getFullYear(), d.getMonth()+1);
 
 // 全期間の保持残高（B-1: 残高保持モデル / 方式β＝履歴から算出）
 // 収入・移動in・残高調整(増)で増え、支出・移動out・残高調整(減)で減る。
-// rolledOver はおこづかいリセット用の調整レコードなので残高には算入する（除外しない）。
+// rolledOver（月次確定で付く印）が付いた記録も、残高・使用額の集計に含める。
 // uptoYM（'YYYY-MM'）を渡すと、その月末までの記録だけで計算する。省略時は現在残高。
 function walletBalance(walletName, uptoYM){
   // 移行後（α方式）：口座の焼き付け残高 lastBalance を基点に、まだ焼き付けていない
@@ -1724,11 +1724,9 @@ function settleLabel(diff){
 // 都度記帳＝recurringId なしなので含まれる。
 function okozukaiSpentInMonth(y, m){
   const target = ym(y, m);
-  const cym = currentYM();
-  const isCurrentMonth = target === cym;
   const okoNames = new Set(wallets.filter(w => w.group === 'okozukai').map(w => w.name));
   return history
-    .filter(h => okoNames.has(h.walletName) && ym(h.year,h.month) === target && (isCurrentMonth ? !h.rolledOver : true))
+    .filter(h => okoNames.has(h.walletName) && ym(h.year,h.month) === target)
     .reduce((s,h) => {
       // 収入・口座移動・残高調整は消費に含めない
       if(h.type==='transfer' || h.type==='income' || h.type==='balance_adjust') return s;
@@ -1814,7 +1812,7 @@ function buildMonthlyBreakdown(y, m){
 function spentThisMonth(walletName){
   const cym = currentYM();
   return history
-    .filter(h => h.walletName === walletName && ym(h.year,h.month) === cym && !h.rolledOver)
+    .filter(h => h.walletName === walletName && ym(h.year,h.month) === cym)
     .reduce((s,h) => {
       // 今月使用＝純粋な支出のみ。収入・口座移動・残高調整は使用額に含めない。
       if(h.type==='transfer' || h.type==='income' || h.type==='balance_adjust') return s;
@@ -1824,10 +1822,8 @@ function spentThisMonth(walletName){
 // spent for a wallet name in given year/month
 function spentInMonth(walletName, y, m){
   const target = ym(y,m);
-  const cym = currentYM();
-  const isCurrentMonth = target === cym;
   return history
-    .filter(h => h.walletName === walletName && ym(h.year,h.month) === target && (isCurrentMonth ? !h.rolledOver : true))
+    .filter(h => h.walletName === walletName && ym(h.year,h.month) === target)
     .reduce((s,h) => {
       // 純粋な支出のみ。収入・口座移動・残高調整は使用額に含めない。
       if(h.type==='transfer' || h.type==='income' || h.type==='balance_adjust') return s;
@@ -3404,7 +3400,6 @@ function buildWeekBreakdown(start, end){
     return fc ? fc.name : (h.memo||'（内容なし）');
   };
   history.forEach(h => {
-    if(h.rolledOver) return;
     const d = new Date(h.year, h.month-1, h.day);
     if(d < start || d > end) return;
     if(h.type==='balance_adjust') return;
@@ -4077,7 +4072,6 @@ function renderWeeklyStats(){
   const {mon, sun} = getWeekRange();
   // 今週の支出（移動のout・収入・残高調整は除外、純粋な支出のみ）
   const weekTx = history.filter(h => {
-    if(h.rolledOver) return false;
     if(h.type==='transfer'||h.type==='income'||h.type==='balance_adjust') return false;
     const d = new Date(h.year, h.month-1, h.day);
     return d >= mon && d <= sun;
@@ -4152,7 +4146,7 @@ async function runWeeklyCheck(){
   const monthPct     = Math.round(elapsedDays / daysInMonth2 * 100);
 
   const weekTx = history.filter(h => {
-    if(h.rolledOver||h.type==='transfer'||h.type==='income'||h.type==='balance_adjust') return false;
+    if(h.type==='transfer'||h.type==='income'||h.type==='balance_adjust') return false;
     const dt = new Date(h.year, h.month-1, h.day);
     return dt >= mon && dt <= sun;
   });
@@ -4232,7 +4226,7 @@ function shareWeeklyMail(){
 
   // 今週の支出明細
   const weekTx2 = history.filter(h => {
-    if(h.rolledOver||h.type==='transfer'||h.type==='income'||h.type==='balance_adjust') return false;
+    if(h.type==='transfer'||h.type==='income'||h.type==='balance_adjust') return false;
     const dt = new Date(h.year, h.month-1, h.day);
     return dt >= mon && dt <= sun;
   });
@@ -4928,7 +4922,7 @@ function closeCloseDialog(e){
   document.getElementById('close-dialog-overlay').style.display = 'none';
 }
 
-// ［確定する］押下：ここで初めてAI評価を生成し、サマリ保存・おこづかいリセット・確定フラグ。
+// ［確定する］押下：ここで初めてAI評価を生成し、サマリ保存・確定フラグ。
 async function confirmMonthlyClose(){
   const confirmBtn = document.getElementById('close-dialog-confirm-btn');
   confirmBtn.disabled = true;
@@ -4959,7 +4953,7 @@ async function confirmMonthlyClose(){
   monthlySummaries.sort((a,b) => b.ts - a.ts);
   LS.set(KEY_SUMMARY, monthlySummaries);
 
-  // ③ おこづかいリセット（rolledOver）＋確定フラグ（closed）。真偽値で冪等。
+  // ③ 確定フラグ（closed）と rolledOver の印を付ける。集計からは除外しない。真偽値で冪等。
   const targetYM = ym(y, m);
   history = history.map(h => {
     if(ym(h.year, h.month) === targetYM) return {...h, rolledOver:true, closed:true};
