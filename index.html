@@ -1836,13 +1836,14 @@ function spentInMonth(walletName, y, m){
 // ════════════════════════════════
 function renderHome(){
   // 保持残高モデル。おこづかい残高（4口座）を主役、総資産（全口座）を併記。
-  let okozukaiBal = 0, okozukaiSpent = 0, assetBal = 0;
+  let okozukaiBal = 0, assetBal = 0;
+  // 上部の「今月使用」はおこづかいの消費だけ（定例の支払いは含めない）
+  const okozukaiSpent = okozukaiSpentThisMonth();
   wallets.forEach(w => {
     const bal = walletBalance(w.name);
     assetBal += bal;
     if(w.group === 'okozukai'){
-      okozukaiBal   += bal;
-      okozukaiSpent += spentThisMonth(w.name);
+      okozukaiBal += bal;
     }
   });
 
